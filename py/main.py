@@ -6,7 +6,7 @@ Este arquivo apenas carrega os dados. Todo o resto é com você:
 crie suas próprias estruturas (hash, AVL, heap, grafo, ordenação)
 em quantos arquivos quiser dentro desta pasta.
 """
-from aedlib import social_inicializar_tabela_hash, social_mapeia_ids, social_recomendacoes, social_obter_comunidades, social_obter_top10_seguidos  # biblioteca base do projeto (obrigatória - não remova)
+from aedlib import social_inicializar_tabela_hash, social_mapeia_ids, social_recomendacoes, social_obter_comunidades, social_obter_top10_seguidos, social_obter_top10_posts  # biblioteca base do projeto (obrigatória - não remova)
 
 def buscar_perfil(tabela_usuarios, id_para_nome, maior_id):
     entrada = input("Digite o @username para buscar: ").strip()
@@ -82,6 +82,26 @@ def exibir_mais_seguidos(tabela_usuarios):
             print(f" {i + 1:2d}º | {usuario} ({seguidores} seguidores)")
     print("=" * 40 + "\n")
 
+def exibir_posts_curtidos(id_para_nome):
+    ranking = social_obter_top10_posts(id_para_nome)
+
+    print("\n" + "=" * 50)
+    print(" TOP 10 POSTS MAIS CURTIDOS")
+    print("=" * 50)
+
+    if len(ranking) == 0:
+        print(" Nenhum post encontrado na base.")
+    else:
+        for post in ranking:
+            indice = post[0]
+            texto = post[1]
+            curtidas = post[2]
+            usuario = post[3]
+            print(f" {indice:2d}º | {usuario} ({curtidas} curtidas)")
+            print(f"      \"{texto}\"")
+            print("-" * 50)
+    print()
+
 def main():
     print("Iniciando sistema da Rede Social...")
     # Na 1ª execução, lê os CSVs e gera o backup_tabela.json.
@@ -95,6 +115,7 @@ def main():
         print(" 1 - Buscar perfil de usuário")
         print(" 2 - Listar comunidades da rede")
         print(" 3 - Listar os TOP10 mais seguidos")
+        print(" 4 - Listar os TOP10 posts mais curtidos")
         print(" 0 - Sair")
         opcao = input("Escolha uma opção: ").strip()
 
@@ -107,6 +128,8 @@ def main():
             exibir_comunidades(id_para_nome, tabela_usuarios)
         elif opcao == "3":
             exibir_mais_seguidos(tabela_usuarios)
+        elif opcao == "4":
+            exibir_posts_curtidos(id_para_nome)
         else:
             print("\n[!] Opção inválida.\n")
 
