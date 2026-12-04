@@ -28,3 +28,40 @@ def social_top10_mais_seguidos(tabela):
 
     return top10
 
+def social_top10_posts_curtidos(posts_csv, id_para_nome):
+    # [SOCIAL-26] Encontra os 10 posts mais curtidos usando MaxHeap
+    heap = MaxHeap()
+
+    # Manda apenas [curtidas, id_post] para o Heap
+    for linha in posts_csv:
+        id_post = int(linha[0])
+        curtidas = int(linha[3])
+        heap.social_inserir(curtidas, id_post)
+
+    # Extrai os 10 melhores e busca texto + nome do usuário
+    top10_posts = []
+    posicao = 1
+
+    while len(top10_posts) < 10:
+        melhor = heap.social_remover_maior()
+        if melhor is None:
+            break
+
+        curtidas = melhor[0]
+        id_post_vencedor = melhor[1]
+
+        texto_post = ""
+        nome_usuario = "Desconhecido"
+
+        for linha in posts_csv:
+            if int(linha[0]) == id_post_vencedor:
+                id_autor = int(linha[1])
+                texto_post = linha[4]
+                if id_autor < len(id_para_nome) and id_para_nome[id_autor] is not None:
+                    nome_usuario = id_para_nome[id_autor]
+                break
+
+        top10_posts.append([posicao, texto_post, curtidas, nome_usuario])
+        posicao += 1
+
+    return top10_posts
