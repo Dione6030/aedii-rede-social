@@ -1,7 +1,7 @@
 from heap import MaxHeap
 
 def social_top10_mais_seguidos(tabela):
-    # [SOCIAL-26] Varre a tabela hash e usa MaxHeap para encontrar os 10 usuários com mais seguidores
+    # [SOCIAL-26] Varre a tabela hash, usa MaxHeap para encontrar os 10 usuários com mais seguidores e cria uma lista a partir do resultado
     heap = MaxHeap()
 
     # Percorre todas as gavetas da Tabela Hash
