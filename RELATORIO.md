@@ -197,7 +197,7 @@ Não foi necessário criar uma classe para montar as comunidades. As funções p
 
 *Figura 6 — Resultado das comunidades.*
 
-## Parte dos rankings (Top 10): Heap + Tabela Hash
+## Parte dos Top 10 Seguidos e Curtidos: Heap + Tabela Hash
 
 ### 1. O que foi feito
 
