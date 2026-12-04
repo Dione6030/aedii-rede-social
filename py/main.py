@@ -6,7 +6,7 @@ Este arquivo apenas carrega os dados. Todo o resto é com você:
 crie suas próprias estruturas (hash, AVL, heap, grafo, ordenação)
 em quantos arquivos quiser dentro desta pasta.
 """
-from aedlib import social_inicializar_tabela_hash, social_mapeia_ids, social_recomendacoes, social_obter_comunidades  # biblioteca base do projeto (obrigatória - não remova)
+from aedlib import social_inicializar_tabela_hash, social_mapeia_ids, social_recomendacoes, social_obter_comunidades, social_obter_top10_seguidos  # biblioteca base do projeto (obrigatória - não remova)
 
 def buscar_perfil(tabela_usuarios, id_para_nome, maior_id):
     entrada = input("Digite o @username para buscar: ").strip()
@@ -66,6 +66,21 @@ def exibir_comunidades(id_para_nome, tabela_usuarios):
     print(f" Usuários isolados       : {isolados}")
     print("=" * 40 + "\n")
 
+def exibir_mais_seguidos(tabela_usuarios):
+    ranking = social_obter_top10_seguidos(tabela_usuarios)
+
+    print("\n" + "=" * 40)
+    print(" TOP 10 USUÁRIOS MAIS SEGUIDOS")
+    print("=" * 40)
+
+    if len(ranking) == 0:
+        print(" Nenhum usuário encontrado na base.")
+    else:
+        for i in range(len(ranking)):
+            usuario = ranking[i][0]
+            seguidores = ranking[i][1]
+            print(f" {i + 1:2d}º | {usuario} ({seguidores} seguidores)")
+    print("=" * 40 + "\n")
 
 def main():
     print("Iniciando sistema da Rede Social...")
@@ -79,6 +94,7 @@ def main():
         print("-" * 40)
         print(" 1 - Buscar perfil de usuário")
         print(" 2 - Listar comunidades da rede")
+        print(" 3 - Listar os TOP10 mais seguidos")
         print(" 0 - Sair")
         opcao = input("Escolha uma opção: ").strip()
 
@@ -89,6 +105,8 @@ def main():
             buscar_perfil(tabela_usuarios, id_para_nome, maior_id)
         elif opcao == "2":
             exibir_comunidades(id_para_nome, tabela_usuarios)
+        elif opcao == "3":
+            exibir_mais_seguidos(tabela_usuarios)
         else:
             print("\n[!] Opção inválida.\n")
 
