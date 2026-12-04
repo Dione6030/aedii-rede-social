@@ -196,3 +196,75 @@ Não foi necessário criar uma classe para montar as comunidades. As funções p
 ![Teste 6 — Todas as comunidades no terminal](imgs/teste6.png)
 
 *Figura 6 — Resultado das comunidades.*
+
+## Parte dos rankings (Top 10): Heap + Tabela Hash
+
+### 1. O que foi feito
+
+Para gerar os rankings da rede social sem criar uma nova estrutura de ordenação, criamos um arquivo chamado `top10.py`, que reaproveita a classe `MaxHeap` já existente. Nele, implementamos duas funções principais, que trabalham em fluxos separados.
+
+#### Ranking 1 — Top 10 usuários mais seguidos
+
+1. Percorre todas as gavetas e registros da tabela hash já carregada na memória;
+2. Para cada usuário, verifica o tamanho da sua lista de seguidores (`ficha[2]`);
+3. Insere o par `[quantidade_de_seguidores, nome_de_usuario]` diretamente no `MaxHeap`;
+4. Extrai os 10 primeiros elementos do topo da árvore (`remover_maior`), garantindo a ordem do mais seguido para o menos seguido, e envia a lista pronta para apresentação no `main.py`.
+
+#### Ranking 2 — Top 10 posts mais curtidos
+
+1. Lê diretamente os registros do arquivo `posts.csv`;
+2. Para economizar memória na árvore, envia para o `MaxHeap` apenas o par numérico `[quantidade_de_curtidas, id_do_post]`;
+3. Extrai os 10 posts com mais curtidas do topo do `MaxHeap`;
+4. Com os 10 IDs vencedores em mãos, busca o texto completo do post no `posts.csv` e traduz o ID do autor para o seu respectivo `@username`, usando o mapeamento `ids_para_nomes`;
+5. Monta a lista final no formato `[indice, texto_do_post, curtidas, nome_usuario]` e envia para exibição no terminal.
+
+### 2. Como foi feito
+
+#### Arquivos envolvidos
+
+| Arquivo | Papel |
+|---|---|
+| `top10.py` | Contém as funções de coleta e extração dos rankings usando o `MaxHeap`. |
+| `heap.py` | `MaxHeap` reaproveitado para ordenar tanto usuários quanto posts. |
+| `aedlib` | Atua como ponte: recebe os pedidos do `main.py`, lê o `posts.csv` quando necessário e repassa os dados para o `top10.py`. |
+| `main.py` | Exibe os dois rankings formatados no terminal, pelas opções do menu. |
+
+#### Funções, na ordem em que acontecem
+
+1. **`social_top10_mais_seguidos` (no `top10.py`):** varre a tabela hash, insere `[qtd_seguidores, username]` no `MaxHeap` e remove os 10 maiores, devolvendo uma lista ordenada.
+2. **`social_top10_posts_curtidos` (no `top10.py`):** recebe as linhas do `posts.csv`, insere apenas `[curtidas, id_post]` no `MaxHeap`, extrai os 10 maiores e recupera o texto do post e o nome do autor para montar a lista final.
+3. **`social_obter_top10_seguidos` e `social_obter_top10_posts` (no `aedlib`):** funções intermediárias que isolam o `main.py` da leitura do CSV e das chamadas diretas ao `top10.py`.
+4. **`exibir_mais_seguidos` e `exibir_posts_curtidos` (no `main.py`):** recebem as listas prontas do `aedlib` e imprimem no terminal as posições, nomes de usuário, quantidades e textos.
+
+### 3. Escolhas tomadas e por quê
+
+- **Reaproveitamento do MaxHeap:** a comparação interna do nosso `MaxHeap` olha sempre para a primeira posição da sublista (índice 0). Por isso ele funciona de forma genérica tanto para `[qtd_seguidores, "@usuario"]` quanto para `[curtidas, id_post]`, sem precisar alterar nenhuma linha da classe.
+- **Inserção leve no heap de posts:** em vez de guardar o texto longo de todos os posts dentro da árvore durante as trocas (`subir` e `descer`), enviamos apenas números inteiros (curtidas e `id_post`) e buscamos o texto e o autor somente para os 10 vencedores, no final.
+- **Uso direto da tabela hash para seguidores:** a lista de IDs dos seguidores já estava carregada na ficha de cada usuário, então bastou contar o tamanho da lista, evitando reler o arquivo `seguidores.csv`.
+
+### 4. Complexidade
+
+| Etapa | Complexidade | Justificativa |
+|---|---|---|
+| Coleta e inserção no heap (usuários) | O(n log n) | Percorre os n usuários da tabela hash e insere cada um no `MaxHeap`, onde cada ajuste (`subir`) custa O(log n). |
+| Coleta e inserção no heap (posts) | O(n log n) | Percorre os n posts do `posts.csv` e insere os pares `[curtidas, id_post]` na árvore. |
+| Extração do Top 10 (usuários e posts) | O(log n) / O(log n) | Como são removidos exatamente 10 elementos do topo (10 × log n), o custo de extração é logarítmico. |
+| Recuperação de texto e autor (Top 10 posts) | O(n) | Depois de tirar os 10 vencedores do heap, percorre o `posts.csv` para buscar os dados apenas desses 10 IDs (10 × n), traduzindo o autor em O(1) pelo vetor `ids_para_nomes`. |
+
+### 5. Testes
+
+#### Teste 7 — Listagem do Top 10 usuários mais seguidos
+
+**Objetivo:** verificar a ordenação correta dos 10 perfis com maior número de seguidores no terminal.
+
+![Teste 7 — Top 10 usuários mais seguidos](imgs/teste7.png)
+
+*Figura 7 — Resultado do ranking dos 10 usuários mais seguidos.*
+
+#### Teste 8 — Listagem do Top 10 posts mais curtidos
+
+**Objetivo:** verificar a extração dos 10 posts mais curtidos, exibindo índice, texto do post, total de curtidas e nome do autor.
+
+![Teste 8 — Top 10 posts mais curtidos](imgs/teste8.png)
+
+*Figura 8 — Resultado do ranking dos 10 posts mais curtidos.*
