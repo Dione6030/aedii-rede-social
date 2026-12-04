@@ -30,7 +30,7 @@ import os
 from tabelaHash import TabelaDispersaSocial
 from heap import MaxHeap, social_contar_amigos_comuns
 from comunidades import social_encontrar_comunidades, social_ordenar_comunidades
-from top10 import social_top10_mais_seguidos
+from top10 import social_top10_mais_seguidos, social_top10_posts_curtidos
 
 VERSAO = "2.6"
 _RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -194,3 +194,8 @@ def social_obter_comunidades(ids_para_nomes, tabela):
 def social_obter_top10_seguidos(tabela):
     # [SOCIAL-26] Ponte entre o main.py e o módulo top10.py
     return social_top10_mais_seguidos(tabela)
+
+def social_obter_top10_posts(id_para_nome):
+    # [SOCIAL-26] Lê o posts.csv e retorna o ranking dos 10 posts mais curtidos
+    posts_csv = social_ler_csv("posts.csv")
+    return social_top10_posts_curtidos(posts_csv, id_para_nome)
