@@ -50,16 +50,18 @@ def top10_posts_curtidos(posts_csv, id_para_nome):
 
         texto_post = ""
         nome_usuario = "Desconhecido"
+        data_post = ""
 
         for linha in posts_csv:
             if int(linha[0]) == id_post_vencedor:
                 id_autor = int(linha[1])
+                data_post = linha[2]
                 texto_post = linha[4]
                 if id_autor < len(id_para_nome) and id_para_nome[id_autor] is not None:
                     nome_usuario = id_para_nome[id_autor]
                 break
 
-        top10_posts.append([posicao, texto_post, curtidas, nome_usuario])
+        top10_posts.append([posicao, texto_post, curtidas, nome_usuario, data_post])
         posicao += 1
 
     return top10_posts

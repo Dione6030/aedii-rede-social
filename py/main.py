@@ -50,10 +50,10 @@ def exibir_comunidades(id_para_nome, tabela_usuarios):
     print(f" COMUNIDADES DA REDE")
     print("=" * 40)
 
+    isolados = 0
     if len(comunidades) == 0:
         print(" Nenhuma comunidade encontrada.")
     else:
-        isolados = 0
         for i in range(len(comunidades)):
             nome_lider = comunidades[i][0]
             tamanho = comunidades[i][1]
@@ -99,7 +99,8 @@ def exibir_posts_curtidos(id_para_nome):
             texto = post[1]
             curtidas = post[2]
             usuario = post[3]
-            print(f" {indice:2d}º | {usuario} ({curtidas} curtidas)")
+            data = post[4]
+            print(f" {indice:2d}º | {usuario} ({curtidas} curtidas) | {data}")
             print(f"      \"{texto}\"")
             print("-" * 50)
     print()

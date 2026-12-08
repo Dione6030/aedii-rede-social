@@ -31,12 +31,12 @@ def explora_comunidade(id_inicial, visitados, ids_para_nomes, tabela):
         
         # Insere todos os seguidos e seguidores na comunidade
         for vizinho_id in seguidores:
-            if 0 <= vizinho_id < len(visitados) and not visitados[vizinho_id] and not None:
+            if 0 <= vizinho_id < len(visitados) and not visitados[vizinho_id]:
                 visitados[vizinho_id] = True # Marca como visitado para não repitir se passar por ele na tabela
                 fila.append(vizinho_id)
         
         for vizinho_id in seguidos:
-            if 0 <= vizinho_id < len(visitados) and not visitados[vizinho_id] and not None:
+            if 0 <= vizinho_id < len(visitados) and not visitados[vizinho_id]:
                 visitados[vizinho_id] = True
                 fila.append(vizinho_id)
         
