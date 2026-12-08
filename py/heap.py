@@ -1,26 +1,22 @@
-"""padrão aedlib 2.6"""
-
 class MaxHeap:
     def __init__(self):
-        # [SOCIAL-26] inicia nossa classe vazia
+
         self.dados = [] # aqui vai fica [quant_amigos_em_comum, id_do_usuário_recomendado]
     
-    def social_esta_vazio(self):
-        # [SOCIAL-26] tratamento de erros, caso peça mais recomendações do "amigos de amigos" do usuário (Ex: pedro segue 2 pessoas, essas duas seguem outras duas, mas aí pede um Top5 de recomendação, evitando um indexError)
+    def esta_vazio(self):
+
         return len(self.dados) == 0
     
-    def social_tamanho(self):
-        # [SOCIAl-26] serve para classe saber quantas recomendações o usuário tem no total.
+    def tamanho(self):
+        
         return len(self.dados)
     
-    def social_inserir(self, amigos_em_comum, id_usuario):
-        # [SOCIAL-26] insere os IDs dos usuários que serão recomendados
+    def inserir(self, amigos_em_comum, id_usuario):
         self.dados.append([amigos_em_comum, id_usuario])
         
-        self.social_subir(len(self.dados) -1)
+        self.subir(len(self.dados) -1)
     
-    def social_subir(self, indice):
-        # [SOCIAL-26] organiza a arvore para que o usuário com mais amigos em comum esteja no topo da arvore de recomendados
+    def subir(self, indice):
         while indice > 0:
             topo = (indice - 1) // 2
             
@@ -32,8 +28,7 @@ class MaxHeap:
             else:
                 break # se ninguém tem mais amigos em comum, tá pronto.
     
-    def social_descer(self, indice):
-        # [SOCIAL-26] reorganiza a lista quando a melhor recomendação é retirada da lista para selecionar os próximos
+    def descer(self, indice):
         total = len(self.dados)
         
         while True:
@@ -58,8 +53,7 @@ class MaxHeap:
             else:
                 break # O maior já é o maior
     
-    def social_remover_maior(self):
-        # [SOCIAL-26] Entrega o maior candidato para o usuário seguir e o retira da lista.
+    def remover_maior(self):
         if len(self.dados) == 0:
             return None
         if len(self.dados) == 1:
@@ -72,14 +66,13 @@ class MaxHeap:
         self.dados[0] = self.dados.pop()
         
         # Reorganiza para ter os melhores topos
-        self.social_descer(0)
+        self.descer(0)
         
         return topo
 
-def social_contar_amigos_comuns(usuario_id, maior_id, ids_para_nomes, tabela):
-    # [SOCIAL-26] serve para contar quantos amigos tal usuario tem em comum
+def contar_amigos_comuns(usuario_id, maior_id, ids_para_nomes, tabela):
     nome_do_usuario = ids_para_nomes[usuario_id]
-    ficha_do_usuario = tabela.social_buscar(nome_do_usuario)
+    ficha_do_usuario = tabela.buscar(nome_do_usuario)
     seguidos = ficha_do_usuario[3]
     
     # Inicia o vetor de frequencia
@@ -91,7 +84,7 @@ def social_contar_amigos_comuns(usuario_id, maior_id, ids_para_nomes, tabela):
         if nome_do_amigo is None:
             continue
         
-        ficha_do_amigo = tabela.social_buscar(nome_do_amigo)
+        ficha_do_amigo = tabela.buscar(nome_do_amigo)
         seguidos_do_amigo = ficha_do_amigo[3]
         
         # vamos ver quem os está sendo seguido pelo seguido do usuáario

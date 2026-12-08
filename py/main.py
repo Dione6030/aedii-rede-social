@@ -6,7 +6,7 @@ Este arquivo apenas carrega os dados. Todo o resto é com você:
 crie suas próprias estruturas (hash, AVL, heap, grafo, ordenação)
 em quantos arquivos quiser dentro desta pasta.
 """
-from aedlib import social_inicializar_tabela_hash, social_mapeia_ids, social_recomendacoes, social_obter_comunidades, social_obter_top10_seguidos, social_obter_top10_posts  # biblioteca base do projeto (obrigatória - não remova)
+from aedlib import inicializar_tabela_hash, mapeia_ids, recomendacoes, obter_comunidades, obter_top10_seguidos, obter_top10_posts  # biblioteca base do projeto (obrigatória - não remova)
 
 def buscar_perfil(tabela_usuarios, id_para_nome, maior_id):
     entrada = input("Digite o @username para buscar: ").strip()
@@ -14,7 +14,7 @@ def buscar_perfil(tabela_usuarios, id_para_nome, maior_id):
         return
 
     # Chama o método da sua classe TabelaHash para exibir os dados
-    ficha = tabela_usuarios.social_buscar(entrada)
+    ficha = tabela_usuarios.buscar(entrada)
 
     if ficha is not None:
         # Garante que o @ apareça no título mesmo se você digitou sem ele
@@ -29,12 +29,12 @@ def buscar_perfil(tabela_usuarios, id_para_nome, maior_id):
         print(f" Seguindo       : {len(ficha[3])}")
         print(f" Total de Posts : {ficha[4]}")
 
-        recomendacoes = social_recomendacoes(ficha, tabela_usuarios, id_para_nome, maior_id, limite=5)
+        sugestoes = recomendacoes(ficha, tabela_usuarios, id_para_nome, maior_id, limite=5)
         print("\n Sugestão de amizade:")
-        if len(recomendacoes) == 0:
+        if len(sugestoes) == 0:
             print("   Nenhuma sugestão disponível no momento")
         else:
-            for recomendado in recomendacoes:
+            for recomendado in sugestoes:
                 print(f"   - {recomendado[0]} ({recomendado[1]} amigos em comum)")
         print("=" * 40 + "\n")
     else:
@@ -42,7 +42,7 @@ def buscar_perfil(tabela_usuarios, id_para_nome, maior_id):
 
 
 def exibir_comunidades(id_para_nome, tabela_usuarios):
-    comunidades = social_obter_comunidades(id_para_nome, tabela_usuarios)
+    comunidades = obter_comunidades(id_para_nome, tabela_usuarios)
 
     print("\n" + "=" * 40)
     print(f" COMUNIDADES DA REDE")
@@ -67,7 +67,7 @@ def exibir_comunidades(id_para_nome, tabela_usuarios):
     print("=" * 40 + "\n")
 
 def exibir_mais_seguidos(tabela_usuarios):
-    ranking = social_obter_top10_seguidos(tabela_usuarios)
+    ranking = obter_top10_seguidos(tabela_usuarios)
 
     print("\n" + "=" * 40)
     print(" TOP 10 USUÁRIOS MAIS SEGUIDOS")
@@ -83,7 +83,7 @@ def exibir_mais_seguidos(tabela_usuarios):
     print("=" * 40 + "\n")
 
 def exibir_posts_curtidos(id_para_nome):
-    ranking = social_obter_top10_posts(id_para_nome)
+    ranking = obter_top10_posts(id_para_nome)
 
     print("\n" + "=" * 50)
     print(" TOP 10 POSTS MAIS CURTIDOS")
@@ -106,8 +106,8 @@ def main():
     print("Iniciando sistema da Rede Social...")
     # Na 1ª execução, lê os CSVs e gera o backup_tabela.json.
     # Nas próximas, carrega instantaneamente do JSON.
-    tabela_usuarios = social_inicializar_tabela_hash()
-    id_para_nome, maior_id = social_mapeia_ids(tabela_usuarios)
+    tabela_usuarios = inicializar_tabela_hash()
+    id_para_nome, maior_id = mapeia_ids(tabela_usuarios)
     print(f"Base carregada com sucesso! ({tabela_usuarios.quantidade_itens} usuários prontos)\n")
 
     while True:

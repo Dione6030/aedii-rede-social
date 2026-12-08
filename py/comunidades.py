@@ -1,10 +1,6 @@
-"""padrão aedlib 2.6"""
-
 from heap import MaxHeap
 
-def social_explora_comunidade(id_inicial, visitados, ids_para_nomes, tabela):
-    # [SOCIAL-26] Explora todos os seguidos e seguidores a partir de um ID inicial
-    
+def explora_comunidade(id_inicial, visitados, ids_para_nomes, tabela):    
     fila = [id_inicial]
     visitados[id_inicial] = True # Marca como visitado para não ficar repetindo
     
@@ -25,7 +21,7 @@ def social_explora_comunidade(id_inicial, visitados, ids_para_nomes, tabela):
         if nome_usuario is None:
             continue
         
-        ficha = tabela.social_buscar(nome_usuario)
+        ficha = tabela.buscar(nome_usuario)
         if ficha is None:
             continue
         
@@ -46,8 +42,7 @@ def social_explora_comunidade(id_inicial, visitados, ids_para_nomes, tabela):
         
     return [tamanho_comunidade, menor_id]
 
-def social_encontrar_comunidades(ids_para_nomes, tabela):
-    # [SOCIAL-26] Le todos os IDs da rede e agrupa cada comunidade encontrada
+def encontra_comunidades(ids_para_nomes, tabela):
     
     total_usuarios = len(ids_para_nomes)
     visitados = [False] * total_usuarios # Na lista de visitados, ninguém foi visitado ainda
@@ -59,23 +54,23 @@ def social_encontrar_comunidades(ids_para_nomes, tabela):
             continue
         
         if not visitados[usuario]:
-            dados_comunidade = social_explora_comunidade(usuario, visitados, ids_para_nomes, tabela)
+            dados_comunidade = explora_comunidade(usuario, visitados, ids_para_nomes, tabela)
             comunidades.append(dados_comunidade)
     
     return comunidades
 
-def social_ordenar_comunidades(comunidades):
-    # [SOCIAL-26] Extrai as comunidades da maior para a menor
+def ordenar_comunidades(comunidades):
+
     heap = MaxHeap()
     
     for comunidade in comunidades:
         tamanho = comunidade[0]
         menor_id = comunidade[1]
-        heap.social_inserir(tamanho, menor_id)
+        heap.inserir(tamanho, menor_id)
         
     comunidades_ordenadas = []
-    while not heap.social_esta_vazio():
-        maior = heap.social_remover_maior()
+    while not heap.esta_vazio():
+        maior = heap.remover_maior()
         comunidades_ordenadas.append(maior)
         
     return comunidades_ordenadas

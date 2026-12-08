@@ -1,7 +1,6 @@
 from heap import MaxHeap
 
-def social_top10_mais_seguidos(tabela):
-    # [SOCIAL-26] Varre a tabela hash, usa MaxHeap para encontrar os 10 usuários com mais seguidores e cria uma lista a partir do resultado
+def top10_mais_seguidos(tabela):
     heap = MaxHeap()
 
     # Percorre todas as gavetas da Tabela Hash
@@ -13,12 +12,12 @@ def social_top10_mais_seguidos(tabela):
             lista_seguidores = ficha[2]
             qtd_seguidores = len(lista_seguidores) if lista_seguidores is not None else 0
 
-            heap.social_inserir(qtd_seguidores, username)
+            heap.inserir(qtd_seguidores, username)
 
     # Extrai os 10 primeiros do topo do Heap
     top10 = []
     while len(top10) < 10:
-        melhor = heap.social_remover_maior()
+        melhor = heap.remover_maior()
         if melhor is None:
             break  # Caso a rede tenha menos de 10 usuários
 
@@ -28,22 +27,21 @@ def social_top10_mais_seguidos(tabela):
 
     return top10
 
-def social_top10_posts_curtidos(posts_csv, id_para_nome):
-    # [SOCIAL-26] Encontra os 10 posts mais curtidos usando MaxHeap
+def top10_posts_curtidos(posts_csv, id_para_nome):
     heap = MaxHeap()
 
     # Manda apenas [curtidas, id_post] para o Heap
     for linha in posts_csv:
         id_post = int(linha[0])
         curtidas = int(linha[3])
-        heap.social_inserir(curtidas, id_post)
+        heap.inserir(curtidas, id_post)
 
     # Extrai os 10 melhores e busca texto + nome do usuário
     top10_posts = []
     posicao = 1
 
     while len(top10_posts) < 10:
-        melhor = heap.social_remover_maior()
+        melhor = heap.remover_maior()
         if melhor is None:
             break
 
