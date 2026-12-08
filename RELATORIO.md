@@ -19,7 +19,7 @@ O cálculo que decide em qual linha cada usuário fica é baseado no **DJB2**, q
 
 Ainda é possível haver mais de um usuário por linha, mas isso é difícil de acontecer.
 
-Depois que a tabela é organizada, é gerado um arquivo JSON com os dados. A busca lê esses dados "crus" para utilizá-los em cálculos e na API.
+Depois que a tabela é organizada, é gerado um arquivo JSON com os dados. Nas execuções seguintes, o programa carrega esse arquivo para reutilizar os dados.
 
 ### 2. Como foi feito
 
@@ -37,11 +37,11 @@ Depois que a tabela é organizada, é gerado um arquivo JSON com os dados. A bus
 - **Função hash DJB2 (Daniel J. Bernstein):** é uma das mais populares e simples. Basicamente multiplica o número de cada letra por 33 e combina os valores para selecionar a linha.
 - **Encadeamento separado para colisões:** usuários podem ficar na mesma linha, mas ficam em listas diferentes dentro da mesma posição da tabela.
 - **Tamanho 26003:** é um número primo cerca de 13 vezes o número de usuários (fator de carga de mais ou menos 0,08), o que nos dá uma folga. Números compostos costumam deixar mais linhas vazias enquanto outras ficam superlotadas, já tamanhos primos tendem a distribuir melhor os dados entre as linhas.
-- **JSON:** Só usei para carregar o arquivo, pesquisei como fazia para criar uma função para salvar as informações em um JSON até perceber que JSON não estáva proibido de usar, foi a melhor forma que eu encontrei para deixar a tabela organizada e funcional, a outra forma era usar os CSVs, que ia aumentar o tempo de carregamento.
+- **JSON:** foi escolhido para persistir a tabela já organizada e evitar reconstruí-la a partir dos CSVs em cada execução. O arquivo guarda o tamanho, a quantidade de itens e as gavetas da tabela, a fim de deixá-la organizada e funcional.
 
 ### 4. Complexidade
 
-Considere U o número de usuários, E o número de conexões, P o número de posts, M o tamanho da tabela e L o tamanho do nome de usuário.
+Considere U o número de usuários, E o número de conexões, P o número de posts, M o tamanho da tabela, L o tamanho do nome e α = U/M o fator de carga.
 
 | Operação | Complexidade | Justificativa |
 |---|---|---|
@@ -73,13 +73,13 @@ Considere U o número de usuários, E o número de conexões, P o número de pos
 
 ![Teste 3 — Busca dos usuários na mesma linha](imgs/teste3.png)
 
-*Figura 3 — Busca dos usuário que compartilham a mesma linha.*
+*Figura 3 — Busca dos usuários que compartilham a mesma linha.*
 
 ![Teste 4 — Mostra usuários na mesma linha pelo json](imgs/teste4.png)
 
-*Figura 4 — mostra os usuários que compartilha a mesma linha no json.*
+*Figura 4 — Mostra os usuários que compartilha a mesma linha no json.*
 
-## Parte da sugestão: Heap + Árvore
+## Parte da sugestão: Max-heap + grafo
 
 ### 1. O que foi feito
 
@@ -87,10 +87,10 @@ Criamos uma classe chamada `MaxHeap` que retorna apenas o **ID do usuário recom
 
 1. Pega cada usuário seguido por ele;
 2. Olha os seguidos de cada um desses seguidos (seguidos dos seguidos), pela função `recomendacoes`;
-3. Coloca os candidatos em uma lista de frequência (`contar_amigos_comuns`): cada candidato é comparado com os outros seguidos do usuário para ver quantas vezes aparece, e o número de ocorrências vira a sua pontuação de amigos em comum;
-4. Insere todos os candidatos em uma árvore (`inserir`), onde a raiz é sempre o candidato com **mais amigos em comum**; ele é comparado com os demais candidatos, nos galhos e nas folhas, e as trocas necessárias são feitas (`subir` e `descer`);
-5. Retira o candidato com mais amigos em comum da árvore (`remover_maior`) e o coloca em um vetor, que será apresentado na pesquisa. A árvore substitui o que acabou de sair por uma folha, que refaz as comparações, e o processo se repete até não sobrar mais ninguém;
-6. Quando os cálculos terminam, o `main` envia tudo junto do resto da pesquisa do usuário, com os **nomes de usuário** e a **quantidade de seguidores "amigos" em comum**.
+3. Conta quantas vezes cada candidato aparece entre os seguidos dos seguidos do usuário; essa frequência é sua pontuação de conexões em comum;
+4. Insere os candidatos em uma **max-heap**, representada por um vetor, mantendo na raiz o candidato com mais conexões em comum;
+5. Remove até cinco candidatos da raiz e os coloca no resultado. A heap reorganiza o vetor após cada remoção.
+6. Quando os cálculos terminam, o `main` envia tudo junto do resto da pesquisa do usuário, com os **nomes de usuário** e a **quantidade de conexões em comum**.
 
 ### 2. Como foi feito
 
@@ -106,21 +106,21 @@ Criamos uma classe chamada `MaxHeap` que retorna apenas o **ID do usuário recom
 #### Funções, na ordem em que acontecem
 
 1. **`contar_amigos_comuns`:** antes de os dados serem enviados para a classe, eles passam por um contador que conta quantas vezes cada usuário se repete nos seguidos dos seguidos do usuário. Isso simula uma **BFS (Busca em Largura)**: primeiro olha os seguidos do usuário e depois os seguidos de cada um deles. O próprio usuário e quem ele já segue são ignorados.
-2. **`inserir`:** os candidatos são colocados em um vetor de listas, onde cada lista tem o **ID do candidato** e **quantas vezes ele apareceu** nos seguidos dos seguidos.
-3. **`subir`:** depois da inserção, o candidato com mais amigos em comum vai sendo colocado mais próximo da raiz da árvore (se não nela).
-4. **`remover_maior`:** retira da árvore o candidato mais recomendado e o retorna para ser colocado em outra lista.
-5. **`descer`:** a folha que ocupou o lugar do candidato retirado desce, sendo comparada com os demais, até a árvore voltar a ter quem tem mais amigos em comum no topo e quem tem menos mais abaixo. O processo repete até a lista terminar.
+2. **`inserir`:** os candidatos são colocados na heap, cada item com o **ID do candidato** e **quantas vezes ele apareceu** nos seguidos dos seguidos.
+3. **`subir`:** depois da inserção, compara o novo elemento com seus pais e o aproxima da raiz quando tem prioridade maior.
+4. **`remover_maior`:** retira e retorna o candidato de maior prioridade.
+5. **`descer`:** o último elemento ocupa a raiz e desce até a propriedade de max-heap ser restabelecida.
 
 #### No `aedlib`
 
-- **`recomendacoes`:** cria uma fila onde cada usuário é guardado em ordem, do mais recomendado para o menos recomendado.
+- **`recomendacoes`:** cria uma lista onde cada usuário é guardado em ordem, do mais recomendado para o menos recomendado.
 - **Mapeamento de IDs:** até aqui os usuários recomendados eram tratados pelos IDs. Nesta etapa, os respectivos nomes de usuário são buscados no `backupTabela.json` e colocados em uma lista chamada "ids_para_nomes", para melhor identificação no terminal ou na API. Exemplo: `1154` → `@yasmin_moreira2`.
 
 ### 3. Escolhas tomadas e por quê
 
-- **BFS para os seguidos dos seguidos:** precisávamos apenas da 2ª camada inteira dos seguidos pelo usuário. Cada vez que o ID de um candidato se repete, ele ganha +1 ponto de frequência, que serve para marcar o mais recomendável com base em quem o usuário raiz já segue.
-- **Max-heap:** queríamos saber quais eram os melhores candidatos, e o max-heap vai direto ao ponto: quem é mais frequente nas listas de seguidos dos seguidos fica no topo da árvore, sai, e a árvore é reorganizada para entregar os próximos melhores.
-- **Resultado em fila:** o candidato que sai da árvore entra no vetor de recomendados, e os 5 primeiros são apresentados em ordem no terminal ou na API.
+- **Exploração de dois níveis:** precisávamos contar quem é seguido por pessoas que o usuário já segue; não é necessário percorrer o grafo além dessa distância.
+- **Max-heap:** queríamos saber quais eram os melhores candidatos, e o max-heap vai direto ao ponto: quem é mais frequente nas listas de seguidos dos seguidos fica no topo da heap, sai, e a heap é reorganizada para entregar os próximos melhores.
+- **Resultado em lista:** os candidatos removidos da heap são acrescentados ao vetor de recomendados; até cinco são apresentados em ordem no menu.
 
 ### 4. Complexidade
 
@@ -212,14 +212,14 @@ Para gerar os rankings da rede social sem criar uma nova estrutura de ordenaçã
 1. Percorre todas as gavetas e registros da tabela hash já carregada na memória;
 2. Para cada usuário, verifica o tamanho da sua lista de seguidores (`ficha[2]`);
 3. Insere o par `[quantidade_de_seguidores, nome_de_usuario]` diretamente no `MaxHeap`;
-4. Extrai os 10 primeiros elementos do topo da árvore (`remover_maior`), garantindo a ordem do mais seguido para o menos seguido, e envia a lista pronta para apresentação no `main.py`.
+4. Extrai até 10 elementos do topo da heap (`remover_maior`), em ordem decrescente de seguidores, e envia a lista pronta para apresentação no `main.py`.
 
 #### Ranking 2 — Top 10 posts mais curtidos
 
 1. Lê diretamente os registros do arquivo `posts.csv`;
-2. Para economizar memória na árvore, envia para o `MaxHeap` apenas o par numérico `[quantidade_de_curtidas, id_do_post]`;
-3. Extrai os 10 posts com mais curtidas do topo do `MaxHeap`;
-4. Com os 10 IDs vencedores em mãos, busca o texto completo do post no `posts.csv` e traduz o ID do autor para o seu respectivo `@username`, usando o mapeamento `ids_para_nomes`;
+2. Para economizar memória na heap, envia apenas o par numérico `[quantidade_de_curtidas, id_do_post]`;
+3. Extrai até 10 posts com mais curtidas do topo do `MaxHeap`;
+4. Com os IDs vencedores em mãos, busca o texto completo do post no `posts.csv` e traduz o ID do autor para o seu respectivo `@username`, usando o mapeamento `ids_para_nomes`;
 5. Monta a lista final no formato `[indice, texto_post, curtidas, nome_usuario, data_post]` e envia para exibição no terminal.
 
 ### 2. Como foi feito
@@ -243,7 +243,7 @@ Para gerar os rankings da rede social sem criar uma nova estrutura de ordenaçã
 ### 3. Escolhas tomadas e por quê
 
 - **Reaproveitamento do MaxHeap:** a prioridade é a primeira posição da sublista, como `[qtd_seguidores, "@usuario"]` ou `[curtidas, id_post]`. Na subida, o heap compara essa prioridade; na descida, compara o par completo, então o segundo valor também pode desempatar elementos com a mesma prioridade.
-- **Inserção leve no heap de posts:** em vez de guardar o texto longo de todos os posts dentro da árvore durante as trocas (`subir` e `descer`), enviamos apenas números inteiros (curtidas e `id_post`) e buscamos o texto e o autor somente para os 10 vencedores, no final.
+- **Inserção leve no heap de posts:** em vez de guardar o texto longo de todos os posts dentro da heap durante as trocas (`subir` e `descer`), enviamos apenas números inteiros (curtidas e `id_post`) e buscamos o texto e o autor somente para os vencedores, no final.
 - **Uso direto da tabela hash para seguidores:** a lista de IDs dos seguidores já estava carregada na ficha de cada usuário, então bastou contar o tamanho da lista, evitando reler o arquivo `seguidores.csv`.
 
 ### 4. Complexidade
@@ -442,15 +442,15 @@ Criamos o arquivo `ordenar.py`, com a classe `Ordenacao` e a função `calcular_
 
 ### 4. Complexidade
 
-Considere n o número de usuários, p o número de posts e M o tamanho da tabela hash.
+Considere `n` o número de usuários, `p` o número de posts, `M` o tamanho da tabela hash e `I` o maior ID de autor encontrado nos posts.
 
 | Etapa | Complexidade | Justificativa |
 |---|---|---|
-| Soma das curtidas por autor | O(p) | Lê cada post uma vez e acumula no vetor indexado pelo ID. |
+| Soma das curtidas por autor | O(p + I) | Percorre os posts e inicializa um vetor indexado até o maior ID de autor encontrado. |
 | Montagem da lista de pares | O(M + n) | Percorre todas as gavetas da tabela, mesmo as vazias, e calcula o engajamento de cada usuário em O(1). |
 | Ordenação (Merge Sort) | O(n log n) | A lista é dividida em log n níveis e cada nível junta n elementos. |
 | Consulta de posição | O(n) | Percorre a lista ordenada até achar o usuário. |
-| Comando `RANKING` completo | O(M + p + n log n) | Soma das etapas acima; a ordenação domina quando n cresce. |
+| Comando `RANKING` completo | O(M + p + I + n log n) | Soma das etapas acima; a ordenação domina quando n cresce. |
 
 ### 5. Testes
 
@@ -493,3 +493,24 @@ Considere n o número de usuários, p o número de posts e M o tamanho da tabela
 ![Teste 19 — Usuários sem posts](imgs/teste19.png)
 
 *Figura 19 — Usuários com engajamento 0 no fim do ranking e por ordem alfabética (`@aline_gomes2` e `@beatriz_dias`).*
+
+### Verificações complementares
+
+Além dos testes registrados nas figuras, foram executados estes casos:
+
+| Funcionalidade | Entrada | Resultado observado |
+|---|---|---|
+| Busca | Opção `1`; usuário `usuario_que_nao_existe` | O programa informa que o usuário não foi encontrado e retorna ao menu. |
+| Consulta de posts | Opção `5`; `1900-01-01` a `1900-01-02` | Mostra `0` posts e a mensagem de que não há posts no intervalo. |
+| Validação de data | Opção `5`; `2025-02-30` e `2025-03-01` | Recusa a data inexistente e mostra uma mensagem de erro. |
+| Sugestões — fixture reduzida | Usuário 0 segue 1; usuário 1 segue 0 e 2; IDs 2 e 3 não seguem ninguém | Frequências `[0, 0, 1, 0]`: o próprio usuário e quem já é seguido não são recomendados; o candidato 2 recebe um ponto. |
+| Comunidades — fixture reduzida | Mesma rede de quatro usuários acima | Encontra um componente de 3 usuários e um usuário isolado; a ordenação coloca primeiro o componente maior. |
+| Top 10 — fixture reduzida | Quatro usuários e dois posts | As funções retornam os quatro usuários e os dois posts disponíveis, sem exigir que existam dez resultados. Os posts saem em ordem decrescente de curtidas. |
+
+As fixtures reduzidas foram usadas diretamente nas funções, sem alterar os arquivos CSV do projeto. Nos testes do menu, a entrada corresponde à opção indicada e aos valores apresentados na tabela; as figuras anteriores registram outros resultados observados no terminal.
+
+## Escopo da entrega e conclusão
+
+As funcionalidades principais de busca, sugestões, comunidades, consulta de posts por intervalo, Top 10 e ranking estão disponíveis no menu interativo. O bônus de API (item 3.7 do README) **não foi implementado**; portanto, os comandos e resultados incluídos no relatório são todos da execução do arquivo `main.py`.
+
+O projeto reúne as estruturas estudadas (tabela hash, max-heap, grafo, AVL e Merge Sort) e documenta suas escolhas, custos e testes. Os casos com usuário inexistente, intervalo vazio, data inválida, usuário isolado e menos de dez resultados complementam os testes apresentados nas figuras.
