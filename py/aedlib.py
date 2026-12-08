@@ -31,6 +31,7 @@ from tabelaHash import TabelaHash
 from heap import MaxHeap, contar_amigos_comuns
 from comunidades import encontra_comunidades, ordenar_comunidades
 from top10 import top10_mais_seguidos, top10_posts_curtidos
+from avl import construir_arvore_posts
 
 VERSAO = "2.6"
 _RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -176,6 +177,7 @@ def recomendacoes(ficha_usuario, tabela, ids_para_nomes, maior_id, limite=5):
     return recomendados
 
 def obter_comunidades(ids_para_nomes, tabela):
+
     comunidades = encontra_comunidades(ids_para_nomes, tabela)
     ordem_maior_menor = ordenar_comunidades(comunidades)
     
@@ -190,8 +192,14 @@ def obter_comunidades(ids_para_nomes, tabela):
     return todas_comunidades
 
 def obter_top10_seguidos(tabela):
+
     return top10_mais_seguidos(tabela)
 
 def obter_top10_posts(id_para_nome):
+
     posts_csv = social_ler_csv("posts.csv")
     return top10_posts_curtidos(posts_csv, id_para_nome)
+
+def obter_arvore_posts():
+
+    return construir_arvore_posts(social_ler_csv("posts.csv"))

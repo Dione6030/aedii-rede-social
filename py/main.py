@@ -6,7 +6,9 @@ Este arquivo apenas carrega os dados. Todo o resto é com você:
 crie suas próprias estruturas (hash, AVL, heap, grafo, ordenação)
 em quantos arquivos quiser dentro desta pasta.
 """
-from aedlib import inicializar_tabela_hash, mapeia_ids, recomendacoes, obter_comunidades, obter_top10_seguidos, obter_top10_posts  # biblioteca base do projeto (obrigatória - não remova)
+
+from datetime import date
+from aedlib import inicializar_tabela_hash, mapeia_ids, recomendacoes, obter_comunidades, obter_top10_seguidos, obter_top10_posts, obter_arvore_posts  # biblioteca base do projeto (obrigatória - não remova)
 
 def buscar_perfil(tabela_usuarios, id_para_nome, maior_id):
     entrada = input("Digite o @username para buscar: ").strip()
@@ -102,12 +104,54 @@ def exibir_posts_curtidos(id_para_nome):
             print("-" * 50)
     print()
 
+def exibir_posts_entre(arvore, id_para_nome):
+    data_inicio = input("Data inicial (AAAA-MM-DD): ").strip()
+    data_fim = input("Data final   (AAAA-MM-DD): ").strip()
+    if not valida_data(data_inicio) or not valida_data(data_fim):
+        print("\n[!] Data inválida. Use o formato AAAA-MM-DD.\n")
+        return
+    if data_inicio > data_fim:
+        data_inicio, data_fim = data_fim, data_inicio
+    posts = arvore.posts_entre(data_inicio, data_fim)
+    
+    print("\n" + "=" * 50)
+    print(f" POSTS ENTRE {data_inicio} E {data_fim}")
+    print("=" * 50)
+
+    if len(posts) == 0:
+        print(" Nenhum post encontrado nesse intervalo.")
+    else:
+        for i in range(len(posts)):
+            post = posts[i]
+            usuario_id = int(post[1])
+            autor = (
+                id_para_nome[usuario_id]
+                if 0 <= usuario_id < len(id_para_nome) and id_para_nome[usuario_id] is not None
+                else f"@{usuario_id}"
+            )
+            print(f" {i + 1:2d}º | {post[2]} | {autor} ({post[3]} curtidas) | {post[4]}")
+        print(f" Posts encontrados: {len(posts)}")
+    print()
+
+def valida_data(texto):
+    if len(texto) != 10 or texto[4] != "-" or texto[7] != "-":
+        return False
+    for i in range(10):
+        if i not in (4, 7) and texto[i] not in "0123456789":
+            return False
+    try:
+        date(int(texto[:4]), int(texto[5:7]), int(texto[8:10]))
+    except ValueError:
+        return False
+    return True
+
 def main():
     print("Iniciando sistema da Rede Social...")
     # Na 1ª execução, lê os CSVs e gera o backup_tabela.json.
     # Nas próximas, carrega instantaneamente do JSON.
     tabela_usuarios = inicializar_tabela_hash()
     id_para_nome, maior_id = mapeia_ids(tabela_usuarios)
+    arvore_posts = obter_arvore_posts()
     print(f"Base carregada com sucesso! ({tabela_usuarios.quantidade_itens} usuários prontos)\n")
 
     while True:
@@ -116,6 +160,7 @@ def main():
         print(" 2 - Listar comunidades da rede")
         print(" 3 - Listar os TOP10 mais seguidos")
         print(" 4 - Listar os TOP10 posts mais curtidos")
+        print(" 5 - Listar posts entre duas datas")
         print(" 0 - Sair")
         opcao = input("Escolha uma opção: ").strip()
 
@@ -130,6 +175,8 @@ def main():
             exibir_mais_seguidos(tabela_usuarios)
         elif opcao == "4":
             exibir_posts_curtidos(id_para_nome)
+        elif opcao == "5":
+            exibir_posts_entre(arvore_posts, id_para_nome)
         else:
             print("\n[!] Opção inválida.\n")
 

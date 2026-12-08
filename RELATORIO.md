@@ -231,9 +231,9 @@ Para gerar os rankings da rede social sem criar uma nova estrutura de ordenaçã
 
 #### Funções, na ordem em que acontecem
 
-1. **`social_top10_mais_seguidos` (no `top10.py`):** varre a tabela hash, insere `[qtd_seguidores, username]` no `MaxHeap` e remove os 10 maiores, devolvendo uma lista ordenada.
-2. **`social_top10_posts_curtidos` (no `top10.py`):** recebe as linhas do `posts.csv`, insere apenas `[curtidas, id_post]` no `MaxHeap`, extrai os 10 maiores e recupera o texto do post e o nome do autor para montar a lista final.
-3. **`social_obter_top10_seguidos` e `social_obter_top10_posts` (no `aedlib`):** funções intermediárias que isolam o `main.py` da leitura do CSV e das chamadas diretas ao `top10.py`.
+1. **`top10_mais_seguidos` (no `top10.py`):** varre a tabela hash, insere `[qtd_seguidores, username]` no `MaxHeap` e remove os 10 maiores, devolvendo uma lista ordenada.
+2. **`top10_posts_curtidos` (no `top10.py`):** recebe as linhas do `posts.csv`, insere apenas `[curtidas, id_post]` no `MaxHeap`, extrai os 10 maiores e recupera o texto do post e o nome do autor para montar a lista final.
+3. **`obter_top10_seguidos` e `obter_top10_posts` (no `aedlib`):** funções intermediárias que isolam o `main.py` da leitura do CSV e das chamadas diretas ao `top10.py`.
 4. **`exibir_mais_seguidos` e `exibir_posts_curtidos` (no `main.py`):** recebem as listas prontas do `aedlib` e imprimem no terminal as posições, nomes de usuário, quantidades e textos.
 
 ### 3. Escolhas tomadas e por quê
