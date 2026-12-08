@@ -109,7 +109,7 @@ def exibir_posts_entre(arvore, id_para_nome):
     data_inicio = input("Data inicial (AAAA-MM-DD): ").strip()
     data_fim = input("Data final   (AAAA-MM-DD): ").strip()
     if not valida_data(data_inicio) or not valida_data(data_fim):
-        print("\n[!] Data inválida. Use o formato AAAA-MM-DD.\n")
+        print("\n[!] Data inválida. Por favor, use uma data válida do calendário.\n")
         return
     if data_inicio > data_fim:
         data_inicio, data_fim = data_fim, data_inicio
@@ -117,6 +117,7 @@ def exibir_posts_entre(arvore, id_para_nome):
     
     print("\n" + "=" * 50)
     print(f" POSTS ENTRE {data_inicio} E {data_fim}")
+    print(f" Posts encontrados: {len(posts)}")
     print("=" * 50)
 
     if len(posts) == 0:
@@ -131,7 +132,6 @@ def exibir_posts_entre(arvore, id_para_nome):
                 else f"@{usuario_id}"
             )
             print(f" {i + 1:2d}º | {post[2]} | {autor} ({post[3]} curtidas) | {post[4]}")
-        print(f" Posts encontrados: {len(posts)}")
     print()
 
 def valida_data(texto):
@@ -155,8 +155,11 @@ def exibir_ranking(tabela_usuarios):
     for i in range(min(20, len(ranking))):
         print(f" {i + 1:2d}º | {ranking[i][1]} ({ranking[i][0]} pontos)")
 
-    consulta = input("\nVer a posição de um usuário (Enter para pular): ").strip()
-    if consulta:
+    while True:
+        consulta = input("\nVer a posição de um usuário (Enter para sair): ").strip()
+        if not consulta:
+            break
+
         if not consulta.startswith("@"):
             consulta = "@" + consulta
         posicao = None

@@ -29,7 +29,7 @@ Todo código escrito ou gerado para este projeto DEVE seguir:
 import os
 from tabelaHash import TabelaHash
 from heap import MaxHeap, contar_amigos_comuns
-from comunidades import encontra_comunidades, ordenar_comunidades
+from comunidades import encontrar_comunidades, ordenar_comunidades
 from top10 import top10_mais_seguidos, top10_posts_curtidos
 from avl import construir_arvore_posts
 from ordenar import calcular_ranking
@@ -179,7 +179,7 @@ def recomendacoes(ficha_usuario, tabela, ids_para_nomes, maior_id, limite=5):
 
 def obter_comunidades(ids_para_nomes, tabela):
 
-    comunidades = encontra_comunidades(ids_para_nomes, tabela)
+    comunidades = encontrar_comunidades(ids_para_nomes, tabela)
     ordem_maior_menor = ordenar_comunidades(comunidades)
     
     todas_comunidades = []

@@ -42,7 +42,7 @@ def explora_comunidade(id_inicial, visitados, ids_para_nomes, tabela):
         
     return [tamanho_comunidade, menor_id]
 
-def encontra_comunidades(ids_para_nomes, tabela):
+def encontrar_comunidades(ids_para_nomes, tabela):
     
     total_usuarios = len(ids_para_nomes)
     visitados = [False] * total_usuarios # Na lista de visitados, ninguém foi visitado ainda
