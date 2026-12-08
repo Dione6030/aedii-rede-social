@@ -1,6 +1,6 @@
 # Relatório
 
-**Autores:** Dione e Ítalo
+**Autores:** Dione Pinheiro e Ítalo Valente
 
 ---
 
