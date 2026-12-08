@@ -32,6 +32,7 @@ from heap import MaxHeap, contar_amigos_comuns
 from comunidades import encontra_comunidades, ordenar_comunidades
 from top10 import top10_mais_seguidos, top10_posts_curtidos
 from avl import construir_arvore_posts
+from ordenar import calcular_ranking
 
 VERSAO = "2.6"
 _RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -203,3 +204,6 @@ def obter_top10_posts(id_para_nome):
 def obter_arvore_posts():
 
     return construir_arvore_posts(social_ler_csv("posts.csv"))
+
+def obter_ranking(tabela):
+    return calcular_ranking(tabela, social_ler_csv("posts.csv"))

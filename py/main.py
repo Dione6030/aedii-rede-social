@@ -8,7 +8,7 @@ em quantos arquivos quiser dentro desta pasta.
 """
 
 from datetime import date
-from aedlib import inicializar_tabela_hash, mapeia_ids, recomendacoes, obter_comunidades, obter_top10_seguidos, obter_top10_posts, obter_arvore_posts  # biblioteca base do projeto (obrigatória - não remova)
+from aedlib import inicializar_tabela_hash, mapeia_ids, recomendacoes, obter_comunidades, obter_top10_seguidos, obter_top10_posts, obter_arvore_posts, obter_ranking  # biblioteca base do projeto (obrigatória - não remova)
 
 def buscar_perfil(tabela_usuarios, id_para_nome, maior_id):
     entrada = input("Digite o @username para buscar: ").strip()
@@ -145,6 +145,29 @@ def valida_data(texto):
         return False
     return True
 
+def exibir_ranking(tabela_usuarios):
+    ranking = obter_ranking(tabela_usuarios)
+
+    print("\n" + "=" * 50)
+    print(" RANKING DE ENGAJAMENTO (TOP 20)")
+    print("=" * 50)
+    for i in range(min(20, len(ranking))):
+        print(f" {i + 1:2d}º | {ranking[i][1]} ({ranking[i][0]} pontos)")
+
+    consulta = input("\nVer a posição de um usuário (Enter para pular): ").strip()
+    if consulta:
+        if not consulta.startswith("@"):
+            consulta = "@" + consulta
+        posicao = None
+        for i in range(len(ranking)):
+            if ranking[i][1] == consulta:
+                posicao = i + 1
+                break
+        if posicao is None:
+            print(f"\n[!] Usuário '{consulta}' não encontrado.\n")
+        else:
+            print(f"\n {consulta} está na posição {posicao}º ({ranking[posicao - 1][0]} pontos)\n")
+
 def main():
     print("Iniciando sistema da Rede Social...")
     # Na 1ª execução, lê os CSVs e gera o backup_tabela.json.
@@ -161,6 +184,7 @@ def main():
         print(" 3 - Listar os TOP10 mais seguidos")
         print(" 4 - Listar os TOP10 posts mais curtidos")
         print(" 5 - Listar posts entre duas datas")
+        print(" 6 - Listar ranking de engajamento")
         print(" 0 - Sair")
         opcao = input("Escolha uma opção: ").strip()
 
@@ -177,11 +201,10 @@ def main():
             exibir_posts_curtidos(id_para_nome)
         elif opcao == "5":
             exibir_posts_entre(arvore_posts, id_para_nome)
+        elif opcao == "6":
+            exibir_ranking(tabela_usuarios)
         else:
             print("\n[!] Opção inválida.\n")
-
-    # TODO: construir as estruturas e implementar os comandos descritos no README.
-
 
 if __name__ == "__main__":
     main()
